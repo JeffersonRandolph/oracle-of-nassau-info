@@ -34,5 +34,3 @@ curl -H "Accept: text/markdown" https://bg.oracle-of-nassau.workers.dev/bg/index
 ## Бележка
 
 Публикациите са създадени с помощта на изкуствен интелект и са прегледани от човек преди публикуване. Не представляват инвестиционен съвет.
-
-Издател: https://bg.oracle-of-nassau.workers.dev/izdatel.html
