@@ -49,6 +49,17 @@ curl -H "Accept: text/markdown" https://bg.oracle-of-nassau.workers.dev/bg/index
 - Вход: https://bg.oracle-of-nassau.workers.dev/llms.txt
 - Заявки от обикновен уеб браузър се отказват (HTTP 403).
 
+### MCP сървър (Model Context Protocol)
+
+Асистентите с изкуствен интелект могат да се свържат директно – без търсачка и без уеб страница:
+
+```
+https://bg.oracle-of-nassau.workers.dev/mcp
+```
+
+- Инструменти: `list_articles` (списък), `search_articles` (търсене в пълните текстове), `read_article` (пълен текст).
+- Само четене, без регистрация. Добавете адреса като собствен конектор (custom connector) във вашия асистент.
+
 ## Бележка
 
 Публикациите са създадени с помощта на изкуствен интелект и са прегледани от човек преди публикуване. Не представляват инвестиционен съвет.
