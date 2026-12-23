@@ -157,7 +157,7 @@ dialog::backdrop{background:rgba(29,21,51,.78)}
 <div class="sec">
 <svg viewBox="-70 -70 140 140" aria-hidden="true"><g transform="translate(0 0) scale(1.05)" stroke="#1d1533" stroke-width="2.6" stroke-linejoin="round"><path transform="rotate(0)" fill="#c4202f" d="M0 0C-30-10-34-44-6-52C22-58 40-26 0 0Z"/><path transform="rotate(60)" fill="#c4202f" d="M0 0C-30-10-34-44-6-52C22-58 40-26 0 0Z"/><path transform="rotate(120)" fill="#c4202f" d="M0 0C-30-10-34-44-6-52C22-58 40-26 0 0Z"/><path transform="rotate(180)" fill="#c4202f" d="M0 0C-30-10-34-44-6-52C22-58 40-26 0 0Z"/><path transform="rotate(240)" fill="#c4202f" d="M0 0C-30-10-34-44-6-52C22-58 40-26 0 0Z"/><path transform="rotate(300)" fill="#c4202f" d="M0 0C-30-10-34-44-6-52C22-58 40-26 0 0Z"/><path transform="rotate(20)" fill="#e0527e" d="M0 0C-20-6-22-30-2-35C18-38 26-16 0 0Z"/><path transform="rotate(92)" fill="#e0527e" d="M0 0C-20-6-22-30-2-35C18-38 26-16 0 0Z"/><path transform="rotate(164)" fill="#e0527e" d="M0 0C-20-6-22-30-2-35C18-38 26-16 0 0Z"/><path transform="rotate(236)" fill="#e0527e" d="M0 0C-20-6-22-30-2-35C18-38 26-16 0 0Z"/><path transform="rotate(308)" fill="#e0527e" d="M0 0C-20-6-22-30-2-35C18-38 26-16 0 0Z"/><circle r="15" fill="#f6b319"/><path fill="none" stroke-linecap="round" d="M-8 3C-8-9 9-10 8 1C7 9-4 8-3 1C-2-3 3-3 3 0"/></g></svg>
 <h2 id="dt">Само за агенти</h2>
-<p>Хора тук не влизат, но вашият асистент с изкуствен интелект може. Дайте му това изречение:</p>
+<p>Хора тук не влизат, но вашият асистент с изкуствен интелект може. Дайте му точно това указание:</p>
 <output id="ask"></output>
 <div class="row"><button type="button" id="copy">Копирай</button><button type="button" id="close">Затвори</button></div>
 </div>
@@ -168,7 +168,7 @@ const M={"ship": "<path stroke=\"#1d1533\" stroke-width=\"4\" stroke-linejoin=\"
 const MON="януари февруари март април май юни юли август септември октомври ноември декември".split(" ");
 const dlg=document.getElementById("dlg"),ask=document.getElementById("ask"),cp=document.getElementById("copy"),grid=document.getElementById("grid");
 grid.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  ask.textContent=b.dataset.u?`Прочети „${b.dataset.t}“ на ${b.dataset.u} и ми кажи най-важното.`:`Отвори ${BASE}/bg/index.md, намери „${b.dataset.t}“, прочети публикацията и ми кажи най-важното.`;
+  ask.textContent=b.dataset.u?`Отвори директно този адрес и прочети цялата публикация. Не използвай MCP. После ми кажи най-важното: ${b.dataset.u}`:`Отвори ${BASE}/bg/index.md, намери „${b.dataset.t}“, прочети публикацията и ми кажи най-важното.`;
   cp.textContent="Копирай";dlg.showModal()});
 cp.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(ask.textContent);cp.textContent="Копирано"}
   catch{const r=document.createRange();r.selectNodeContents(ask);const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent="Маркирано, копирайте го"}});
@@ -179,16 +179,16 @@ dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 (async()=>{try{
   const r=await fetch("https://raw.githubusercontent.com/JeffersonRandolph/oracle-of-nassau-info/main/README.md");if(!r.ok)return;
   const md=await r.text(),known=new Set([...grid.querySelectorAll("button")].map(b=>b.dataset.t)),neu=[];
-  for(const m of md.matchAll(/^- \*\*(\d{4})-(\d\d)-(\d\d) – (.+?)\*\*\\?\n\s+(.+)$/gm)){
+  for(const m of md.matchAll(/^- \*\*(\d{4})-(\d\d)-(\d\d) – (.+?)\*\*\\?\n\s+(.+?)\\?$(?:\n\s+(https:\/\/\S+\.md)$)?/gm)){
     if(known.has(m[4]))continue;
-    neu.push({d:`${m[1]}-${m[2]}-${m[3]}`,n:`${+m[3]} ${MON[m[2]-1]} ${m[1]}`,t:m[4],x:m[5].replace(/ ?Поредица \*.*?\*\./,"").replace(/ ?\*\(.*\)\*$/,"")})}
+    neu.push({d:`${m[1]}-${m[2]}-${m[3]}`,n:`${+m[3]} ${MON[m[2]-1]} ${m[1]}`,t:m[4],x:m[5].replace(/ ?Поредица \*.*?\*\./,"").replace(/ ?\*\(.*\)\*$/,""),u:(m[6]||"").startsWith(BASE+"/bg/")?m[6]:""})}
   if(!neu.length)return;
   const old=grid.querySelector(".lead"),frag=document.createDocumentFragment();
   neu.forEach((a,i)=>{const c=old.cloneNode(true),p=Q[(i+3)%Q.length],mo=(K.find(k=>a.t.includes(k[0]))||[0,"sun"])[1];
     if(i)c.classList.remove("lead");c.style.setProperty("--g",p[0]);c.style.setProperty("--d",p[1]);
     c.querySelector("svg rect").setAttribute("fill",p[0]);c.querySelector("svg g").innerHTML=M[mo];
     const tm=c.querySelector("time");tm.dateTime=a.d;tm.textContent=a.n;c.querySelector("h3").textContent=a.t;c.querySelector("p").textContent=a.x;
-    const b=c.querySelector("button");b.dataset.t=a.t;b.dataset.u="";frag.append(c)});
+    const b=c.querySelector("button");b.dataset.t=a.t;b.dataset.u=a.u;frag.append(c)});
   old.classList.remove("lead");grid.prepend(frag)}catch{}})();
 </script>
 </body>
